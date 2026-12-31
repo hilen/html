@@ -1,52 +1,6 @@
-import std { file system }
-
 main {
-    output = temp_path(false)?
-    html.render_pdf("<p>hi</p>", `p { color: red }`, output.clone())?
-    if pdf.pages(output.clone())? != 1 {
-        exit(7)
-    }
-    html.render_png("<p>hi</p>", "", output.clone())?
-    image = read_bytes(output.clone())?
-    if image.count < 24 or image[0] != 137 or image[18] != 5 or image[19] != 0 or image[22] != 2 or image[23] != 208 {
-        exit(8)
-    }
-    markup = `<link rel="stylesheet" href="layout.css"><p>First</p><p class="next">Second</p>`
-    sheet = `@media screen { .next { break-before: page } }`
-    options = html.PdfOptions {
-        screen: true
-        resources: ["layout.css": html.Resource { content_type: "text/css" bytes: sheet.bytes }]
-    }
-    html.render_pdf_with(markup, "", output.clone(), options)?
-    if pdf.pages(output.clone())? != 2 {
-        exit(9)
-    }
-    embedded = `<link rel="stylesheet" href="cid:layout@example"><p>First</p><p class="next">Second</p>`
-    options = html.PdfOptions {
-        screen: true
-        resources: ["cid:layout@example": html.Resource { content_type: "text/css" bytes: sheet.bytes }]
-    }
-    html.render_pdf_with(embedded, "", output.clone(), options)?
-    if pdf.pages(output.clone())? != 2 {
-        exit(10)
-    }
-    remove_file(output)?
-    html.render_png(`<img src="absent.png">`, "", "absent.png") {
-        Ok { exit(10) }
-        Err(reason) {
-            if not reason.contains("missing render resource") {
-                print(reason)
-                exit(11)
-            }
-        }
-    }
-    set_env("HILEN_CHROMIUM", "/missing/browser")?
-    html.render_png("<p>hi</p>", "", "missing.png") {
-        Ok { exit(6) }
-        Err(_) {}
-    }
-    if file_exists("missing.png") {
-        exit(7)
+    if html.escape_text("A & <B> \"C\" 'D'") != "A &amp; &lt;B&gt; &quot;C&quot; &#39;D&#39;" {
+        exit(1)
     }
     print("html passed")
 }

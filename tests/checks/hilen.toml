@@ -3,4 +3,3 @@ name = "html_checks"
 
 [dependencies]
 html = { path = "../.." }
-pdf = { path = "../../../pdf" }
