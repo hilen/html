@@ -2,4 +2,4 @@
 name = "html_checks"
 
 [dependencies]
-html = { path = "../.." }
+html = "0.1.4"
